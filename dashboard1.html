@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House 6 Hotel & Apartments | Hotel Overview</title>
+    <meta name="description" content="Dependable comfort in Asaba. 24-hour power, security, fast WiFi, and affordable luxury apartments. Your secure retreat behind the SSG.">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/dashboard1.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <style>
+        /* Room Slideshow Styles for each room */
+        .room-section {
+            padding: 60px 20px;
+            background: var(--light-bg);
+            border-bottom: 1px solid var(--gray-light);
+        }
+        
+        .room-section:nth-child(odd) {
+            background: var(--white);
+        }
+        
+        .room-slideshow-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            position: relative;
+        }
+        
+        .room-slideshow {
+            height: 400px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .room-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .room-slide.active {
+            opacity: 1;
+        }
+        
+        .room-slideshow-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .room-slideshow-btn {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .room-slideshow-btn:hover {
+            background: var(--accent-gold);
+            transform: scale(1.1);
+        }
+        
+        .room-slideshow-dots {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .room-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--gray-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .room-dot.active {
+            background: var(--accent-gold);
+            transform: scale(1.2);
+        }
+        
+        .slide-counter {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(26, 54, 93, 0.8);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .room-details {
+            max-width: 1000px;
+            margin: 30px auto 0;
+            padding: 25px;
+            background: var(--white);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .room-price {
+            color: var(--accent-gold);
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 15px 0;
+        }
+        
+        .room-features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .room-feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+        }
+        
+        .room-feature-item::before {
+            content: "✓";
+            color: var(--accent-gold);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .room-slideshow {
+                height: 300px;
+            }
+            
+            .room-details {
+                padding: 20px;
+            }
+            
+            .room-features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<script>
+    // Room Slideshow Functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get all room slideshow containers
+        const roomContainers = document.querySelectorAll('.room-slideshow-container');
+        
+        roomContainers.forEach(container => {
+            initRoomSlideshow(container);
+        });
+    });
+    
+    function initRoomSlideshow(container) {
+        const slides = container.querySelectorAll('.room-slide');
+        const dots = container.querySelectorAll('.room-dot');
+        const prevBtn = container.querySelector('.prev-btn');
+        const nextBtn = container.querySelector('.next-btn');
+        const counter = container.querySelector('.slide-counter');
+        
+        let currentSlide = 0;
+        let slideInterval;
+        
+        // Show specific slide
+        function showSlide(index) {
+            // Hide all slides
+            slides.forEach(slide => slide.classList.remove('active'));
+            dots.forEach(dot => dot.classList.remove('active'));
+            
+            // Show selected slide
+            slides[index].classList.add('active');
+            dots[index].classList.add('active');
+            currentSlide = index;
+            
+            // Update counter
+            if (counter) {
+                counter.textContent = `${currentSlide + 1} of ${slides.length}`;
+            }
+        }
+        
+        // Next slide
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        }
+        
+        // Previous slide
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+            showSlide(currentSlide);
+        }
+        
+        // Start auto-play
+        function startSlideshow() {
+            clearInterval(slideInterval);
+            slideInterval = setInterval(nextSlide, 4000); // 4 seconds
+        }
+        
+        // Stop auto-play
+        function stopSlideshow() {
+            clearInterval(slideInterval);
+        }
+        
+        // Click events for dots
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                stopSlideshow();
+                showSlide(index);
+                startSlideshow();
+            });
+        });
+        
+        // Click events for buttons
+        if (prevBtn) {
+            prevBtn.addEventListener('click', () => {
+                stopSlideshow();
+                prevSlide();
+                startSlideshow();
+            });
+        }
+        
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                stopSlideshow();
+                nextSlide();
+                startSlideshow();
+            });
+        }
+        
+        // Pause on hover
+        const slideshow = container.querySelector('.room-slideshow');
+        if (slideshow) {
+            slideshow.addEventListener('mouseenter', stopSlideshow);
+            slideshow.addEventListener('mouseleave', startSlideshow);
+        }
+        
+        // Initialize
+        showSlide(0);
+        startSlideshow();
+    }
+</script>
+<body>
+    <!-- CONTACT BAR -->
+    <div class="contact-bar">
+        <div class="contact-item">
+            <svg class="contact-icon" viewBox="0 0 24 24">
+                <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+            </svg>
+            <span><strong>+234 803 840 7758</strong> (Primary)</span>
+        </div>
+        <div class="contact-item">
+            <svg class="contact-icon" viewBox="0 0 24 24">
+                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+            </svg>
+            <span class="security-status">
+                <span class="status-dot"></span>
+                Security Active
+            </span>
+        </div>
+        <div class="contact-item">
+            <svg class="contact-icon" viewBox="0 0 24 24">
+                <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/>
+            </svg>
+            <span>Reception: <strong>0916 367 7368</strong></span>
+            </svg>
+            <span>: <strong>+234 802 557 5600</strong></span>
+        </div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <h1>House 6 Hotel & Apartments</h1>
+        <p class="hero-tagline">Dependable Comfort. Clear Value. Well-Connected.</p>
+        <p class="address">Number 6, Donald Ochei Avenue, Off Cabinet Road, behind the SSG, Asaba, Delta State</p>
+    </section>
+
+<!-- VIDEO SECTION - WITH YOUR ACTUAL VIDEO -->
+<section class="section video-section">
+    <h2 class="section-title">Hotel Video Tour</h2>
+    <div class="video-container">
+        <div class="video-wrapper">
+            <video id="hotel-video" controls preload="metadata" 
+                   poster="https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&h=600&q=80"
+                   style="width: 100%; height: 100%; border-radius: 12px;">
+                <source src="assets/videos/hotel-tour.mp4" type="video/mp4">
+                <source src="assets/videos/hotel-tour.webm" type="video/webm">
+                <p style="color: white; padding: 20px;">
+                    Your browser doesn't support HTML5 video. 
+                    <a href="assets/videos/hotel-tour.mp4" style="color: #d69e2e;">Download the video tour</a> instead.
+                </p>
+            </video>
+        </div>
+        
+        <div class="video-controls">
+            <button onclick="playPauseVideo()" class="video-btn">
+                <svg style="width: 16px; height: 16px; fill: white; margin-right: 8px;" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+                Play / Pause
+            </button>
+            <button onclick="muteUnmuteVideo()" class="video-btn">
+                <svg style="width: 16px; height: 16px; fill: white; margin-right: 8px;" viewBox="0 0 24 24">
+                    <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+                </svg>
+                Mute / Unmute
+            </button>
+            <button onclick="openFullscreen()" class="video-btn">
+                <svg style="width: 16px; height: 16px; fill: white; margin-right: 8px;" viewBox="0 0 24 24">
+                    <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+                </svg>
+                Fullscreen
+            </button>
+        </div>
+        
+        <div class="video-info">
+            <p>Take a 2 minute 50 second tour of House 6 Hotel & Apartments. See our rooms, amenities, 
+            security features, and experience the comfort we offer.</p>
+            <div class="video-timestamp">2:50 • HD Quality</div>
+            <p style="margin-top: 15px; font-size: 12px;">
+                <strong>Video Highlights:</strong> Exterior • Lobby • Executive Room • Standard Room • 
+                2 Bedroom Apartments • Kitchenette • Bathroom • Security Features • Location
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ROOM 1: STANDARD ROOM -->
+<section class="room-section" id="standard-room">
+    <h2 class="section-title">Standard Room</h2>
+    
+    <div class="room-slideshow-container" data-room="standard">
+        <div class="room-slideshow">
+            <div class="slide-counter">1 of 5</div>
+            <!-- YOUR 5 STANDARD ROOM PHOTOS -->
+            <div class="room-slide active" style="background-image: url('assets/images/rooms/standard/standard-01.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/standard/standard-02.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/standard/standard-03.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/standard/standard-04.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/standard/standard-05.jpg');"></div>
+        </div>
+        
+        <div class="room-slideshow-controls">
+            <button class="room-slideshow-btn prev-btn">
+                <svg style="width: 20px; height: 20px; fill: white;" viewBox="0 0 24 24">
+                    <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+                </svg>
+            </button>
+            
+            <div class="room-slideshow-dots">
+                <div class="room-dot active" data-slide="0"></div>
+                <div class="room-dot" data-slide="1"></div>
+                <div class="room-dot" data-slide="2"></div>
+                <div class="room-dot" data-slide="3"></div>
+                <div class="room-dot" data-slide="4"></div>
+            </div>
+            
+            <button class="room-slideshow-btn next-btn">
+                <svg style="width: 20px; height: 20px; fill: white;" viewBox="0 0 24 24">
+                    <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    
+    <div class="room-details">
+        <div class="room-price">₦30,000 / night</div>
+        <p>Everything you need, thoughtfully arranged. A comfortable bed, spotless bathroom, and a quiet place to recharge.</p>
+        
+        <div class="room-features-grid">
+            <div class="room-feature-item">Queen-size bed</div>
+            <div class="room-feature-item">Ensuite bathroom</div>
+            <div class="room-feature-item">Flat-screen TV</div>
+            <div class="room-feature-item">24-hour hot water</div>
+        </div>
+    </div>
+</section>
+
+<!-- ROOM 2: DELUXE ROOM -->
+<section class="room-section" id="deluxe-room">
+    <h2 class="section-title">Deluxe Room</h2>
+    
+    <div class="room-slideshow-container" data-room="deluxe">
+        <div class="room-slideshow">
+            <div class="slide-counter">1 of 5</div>
+            <!-- YOUR 5 DELUXE ROOM PHOTOS -->
+            <div class="room-slide active" style="background-image: url('assets/images/rooms/deluxe/deluxe-01.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/deluxe/deluxe-02.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/deluxe/deluxe-03.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/deluxe/deluxe-04.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/deluxe/deluxe-05.jpg');"></div>
+        </div>
+        
+        <div class="room-slideshow-controls">
+            <button class="room-slideshow-btn prev-btn">
+                <svg style="width: 20px; height: 20px; fill: white;" viewBox="0 0 24 24">
+                    <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+                </svg>
+            </button>
+            
+            <div class="room-slideshow-dots">
+                <div class="room-dot active" data-slide="0"></div>
+                <div class="room-dot" data-slide="1"></div>
+                <div class="room-dot" data-slide="2"></div>
+                <div class="room-dot" data-slide="3"></div>
+                <div class="room-dot" data-slide="4"></div>
+            </div>
+            
+            <button class="room-slideshow-btn next-btn">
+                <svg style="width: 20px; height: 20px; fill: white;" viewBox="0 0 24 24">
+                    <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    
+    <div class="room-details">
+        <div class="room-price">₦35,000 / night</div>
+        <p>More room to breathe. Comfortable sitting area, ample storage, and natural light. Ideal for longer stays.</p>
+        
+        <div class="room-features-grid">
+            <div class="room-feature-item">King-size bed</div>
+            <div class="room-feature-item">Sitting area</div>
+            <div class="room-feature-item">Large wardrobe</div>
+            <div class="room-feature-item">Mini refrigerator</div>
+        </div>
+    </div>
+</section>
+
+<!-- ROOM 3: EXECUTIVE ROOM -->
+<section class="room-section" id="executive-room">
+    <h2 class="section-title">Executive Room</h2>
+    
+    <div class="room-slideshow-container" data-room="executive">
+        <div class="room-slideshow">
+            <div class="slide-counter">1 of 5</div>
+            <!-- YOUR 5 EXECUTIVE ROOM PHOTOS -->
+            <div class="room-slide active" style="background-image: url('assets/images/rooms/executive/executive-01.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/executive/executive-02.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/executive/executive-03.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/executive/executive-04.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/executive/executive-05.jpg');"></div>
+        </div>
+        
+        <div class="room-slideshow-controls">
+            <button class="room-slideshow-btn prev-btn">
+                <svg style="width: 20px; height: 20px; fill: white;" viewBox="0 0 24 24">
+                    <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+                </svg>
+            </button>
+            
+            <div class="room-slideshow-dots">
+                <div class="room-dot active" data-slide="0"></div>
+                <div class="room-dot" data-slide="1"></div>
+                <div class="room-dot" data-slide="2"></div>
+                <div class="room-dot" data-slide="3"></div>
+                <div class="room-dot" data-slide="4"></div>
+            </div>
+            
+            <button class="room-slideshow-btn next-btn">
+                <svg style="width: 20px; height: 20px; fill: white;" viewBox="0 0 24 24">
+                    <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    
+    <div class="room-details">
+        <div class="room-price">₦40,000 / night</div>
+        <p>A quiet, efficient space with dedicated work desk and strong WiFi. For professionals who value focus and rest.</p>
+        
+        <div class="room-features-grid">
+            <div class="room-feature-item">Queen-size bed</div>
+            <div class="room-feature-item">Work desk & chair</div>
+            <div class="room-feature-item">High-speed WiFi</div>
+            <div class="room-feature-item">Smart TV</div>
+        </div>
+    </div>
+</section>
+
+<!-- ROOM 4: 2 BEDROOM APARTMENTS -->
+<section class="room-section" id="bedroom-apartments">
+    <h2 class="section-title">2 Bedroom Apartments with the Two Rooms</h2>
+    
+    <div class="room-slideshow-container" data-room="bedroom">
+        <div class="room-slideshow">
+            <div class="slide-counter">1 of 5</div>
+            <!-- YOUR 5 BEDROOM APARTMENT PHOTOS -->
+            <div class="room-slide active" style="background-image: url('assets/images/rooms/bedroom-apartment/bedroom-01.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/bedroom-apartment/bedroom-02.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/bedroom-apartment/bedroom-03.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/bedroom-apartment/bedroom-04.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/bedroom-apartment/bedroom-05.jpg');"></div>
+        </div>
+        
+        <div class="room-slideshow-controls">
+            <button class="room-slideshow-btn prev-btn">
+                <svg style="width: 20px; height: 20px; fill: white;" viewBox="0 0 24 24">
+                    <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+                </svg>
+            </button>
+            
+            <div class="room-slideshow-dots">
+                <div class="room-dot active" data-slide="0"></div>
+                <div class="room-dot" data-slide="1"></div>
+                <div class="room-dot" data-slide="2"></div>
+                <div class="room-dot" data-slide="3"></div>
+                <div class="room-dot" data-slide="4"></div>
+            </div>
+            
+            <button class="room-slideshow-btn next-btn">
+                <svg style="width: 20px; height: 20px; fill: white;" viewBox="0 0 24 24">
+                    <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    
+    <div class="room-details">
+        <div class="room-price">₦150,000 / night</div>
+        <p>A cozy, romantic retreat with subtle decorative touches. Enhanced privacy and plush king bed for celebrating together.</p>
+        
+        <div class="room-features-grid">
+            <div class="room-feature-item">King-size canopy bed</div>
+            <div class="room-feature-item">Romantic décor</div>
+            <div class="room-feature-item">Private balcony</div>
+            <div class="room-feature-item">Special amenities</div>
+        </div>
+    </div>
+</section>
+
+<!-- ROOM 5: 2 SUITE -->
+<section class="room-section" id="suite-room">
+    <h2 class="section-title">2 Suite</h2>
+    
+    <div class="room-slideshow-container" data-room="suite">
+        <div class="room-slideshow">
+            <div class="slide-counter">1 of 5</div>
+            <!-- YOUR 5 SUITE PHOTOS -->
+            <div class="room-slide active" style="background-image: url('assets/images/rooms/suite/suite-01.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/suite/suite-02.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/suite/suite-03.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/suite/suite-04.jpg');"></div>
+            <div class="room-slide" style="background-image: url('assets/images/rooms/suite/suite-05.jpg');"></div>
+        </div>
+        
+        <div class="room-slideshow-controls">
+            <button class="room-slideshow-btn prev-btn">
+                <svg style="width: 20px; height: 20px; fill: white;" viewBox="0 0 24 24">
+                    <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+                </svg>
+            </button>
+            
+            <div class="room-slideshow-dots">
+                <div class="room-dot active" data-slide="0"></div>
+                <div class="room-dot" data-slide="1"></div>
+                <div class="room-dot" data-slide="2"></div>
+                <div class="room-dot" data-slide="3"></div>
+                <div class="room-dot" data-slide="4"></div>
+            </div>
+            
+            <button class="room-slideshow-btn next-btn">
+                <svg style="width: 20px; height: 20px; fill: white;" viewBox="0 0 24 24">
+                    <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    
+    <div class="room-details">
+        <div class="room-price">₦35,000 / night</div>
+        <p>Our most spacious offering. Full living area, kitchenette, and workspace. For those who prefer room to spread out.</p>
+        
+        <div class="room-features-grid">
+            <div class="room-feature-item">Separate living room</div>
+            <div class="room-feature-item">Full kitchenette</div>
+            <div class="room-feature-item">Executive workspace</div>
+            <div class="room-feature-item">Premium bathroom</div>
+        </div>
+    </div>
+</section>
+
+    <!-- PILLARS SECTION -->
+    <section class="section">
+        <h2 class="section-title">Our Foundation</h2>
+        <div class="pillars-grid">
+            <div class="pillar-card">
+                <div class="pillar-icon">
+                    <svg style="width: 40px; height: 40px; fill: var(--accent-gold);" viewBox="0 0 24 24">
+                        <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+                    </svg>
+                </div>
+                <h3 class="pillar-title">24-Hour Power & Water</h3>
+                <p>Your world runs without pause. So do we. Uninterrupted electricity and constant water supply—guaranteed.</p>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon">
+                    <svg style="width: 40px; height: 40px; fill: var(--accent-gold);" viewBox="0 0 24 24">
+                        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                    </svg>
+                </div>
+                <h3 class="pillar-title">Security & Peace of Mind</h3>
+                <p>A quiet sense of safety from the moment you arrive. Monitored premises, secure access, and a calm location.</p>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon">
+                    <svg style="width: 40px; height: 40px; fill: var(--accent-gold);" viewBox="0 0 24 24">
+                        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                    </svg>
+                </div>
+                <h3 class="pillar-title">Thoughtful Comfort</h3>
+                <p>Spacious, clean rooms designed for real life. Comfortable beds, reliable amenities, spaces that feel like home.</p>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon">
+                    <svg style="width: 40px; height: 40px; fill: var(--accent-gold);" viewBox="0 0 24 24">
+                        <path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/>
+                    </svg>
+                </div>
+                <h3 class="pillar-title">Blazing-Fast WiFi</h3>
+                <p>Stay connected effortlessly. Stream, work, video call—our high-speed internet is strong, steady, and included.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- BOOKING SECTION -->
+    <section class="section booking-section">
+        <h2 class="section-title">Book Your Stay</h2>
+        <div class="booking-container">
+            <form id="booking-form">
+                <div class="form-group">
+                    <label class="form-label" for="room-type">Select Room Type *</label>
+                    <select class="form-select" id="room-type" required>
+                        <option value="executive">Executive Room - ₦40,000/night</option>
+                        <option value="deluxe">Deluxe Room - ₦35,000/night</option>
+                        <option value="standard">Standard Room - ₦30,000/night</option>
+                        <option value="bedroom">2 Bedroom Apartments with the Two Rooms - ₦150,000/night</option>
+                        <option value="suite">2 Suite - ₦35,000/night</option>
+                    </select>
+                </div>
+
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label class="form-label" for="checkin">Check-in Date *</label>
+                        <input type="date" class="form-input" id="checkin" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="checkout">Check-out Date *</label>
+                        <input type="date" class="form-input" id="checkout" required>
+                    </div>
+                </div>
+
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label class="form-label" for="nights">Nights</label>
+                        <input type="number" class="form-input" id="nights" value="1" min="1" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="adults">Adults *</label>
+                        <select class="form-select" id="adults" required>
+                            <option value="1">1 Adult</option>
+                            <option value="2" selected>2 Adults</option>
+                            <option value="3">3 Adults</option>
+                            <option value="4">4 Adults</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="children">Children</label>
+                        <select class="form-select" id="children">
+                            <option value="0">0 Children</option>
+                            <option value="1">1 Child</option>
+                            <option value="2">2 Children</option>
+                            <option value="3">3 Children</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="security-needs">Security Needs</label>
+                    <select class="form-select" id="security-needs">
+                        <option value="Standard security">Standard security (included)</option>
+                        <option value="Enhanced security">Enhanced security monitoring</option>
+                        <option value="VIP security">VIP security arrangements</option>
+                        <option value="None">No special requirements</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="special-requests">Special Requests</label>
+                    <textarea class="form-input" id="special-requests" rows="3" placeholder="Any special requirements, dietary needs, or preferences..."></textarea>
+                </div>
+
+                <!-- PRICE SUMMARY -->
+                <div class="price-summary">
+                    <h3 style="color: var(--primary-blue); margin-bottom: 15px;">Booking Summary</h3>
+                    <div class="summary-row">
+                        <span>Room:</span>
+                        <span id="selected-room-name">Executive Room</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Price per night:</span>
+                        <span id="price-per-night">₦40,000</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Number of nights:</span>
+                        <span id="summary-nights">1</span>
+                    </div>
+                    <div class="summary-row summary-total">
+                        <span>Total Amount:</span>
+                        <span id="total-price">₦40,000</span>
+                    </div>
+                </div>
+
+                <input type="hidden" id="total-amount" name="total-amount" value="40000">
+
+                <div class="form-group" style="text-align: center; margin-top: 30px;">
+                    <button type="submit" class="btn btn-accent" style="padding: 15px 40px; font-size: 18px;">
+                        <svg style="width: 20px; height: 20px; margin-right: 10px; fill: white; vertical-align: middle;" viewBox="0 0 24 24">
+                            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8l8 5 8-5v10zm-8-7L4 6h16l-8 5z"/>
+                        </svg>
+                        Send Booking Request
+                    </button>
+                    <p style="margin-top: 10px; font-size: 14px; color: var(--gray);">
+                        You'll be directed to your email client to complete the booking
+                    </p>
+                </div>
+            </form>
+        </div>
+    </section>
+
+
+<div style="margin-top: 30px; padding: 20px; background: var(--light-bg); border-radius: 8px; border: 1px solid var(--accent-gold);">
+    <h4 style="color: var(--primary-blue); margin-bottom: 15px; text-align: center;">Corporate Payment Details</h4>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 15px;">
+        <div style="padding: 15px; background: var(--white); border-radius: 5px;">
+            <p style="font-weight: 600; color: var(--primary-blue);">🏦 Bank Details</p>
+            <p style="margin-top: 5px; font-size: 14px;">
+                <strong>Account:</strong> GLH GLOBAL WORLD - Three<br>
+                <strong>Number:</strong> 4990386934<br>
+                <strong>Bank:</strong> Moniepoint
+            </p>
+        </div>
+        <div style="padding: 15px; background: var(--white); border-radius: 5px;">
+            <p style="font-weight: 600; color: var(--primary-blue);">📱 Receipt Submission</p>
+            <p style="margin-top: 5px; font-size: 14px;">
+                Send payment receipts to:<br>
+                <strong>WhatsApp:</strong> +234 803 840 7758
+            </p>
+        </div>
+        <div style="padding: 15px; background: var(--white); border-radius: 5px;">
+            <p style="font-weight: 600; color: var(--primary-blue);">🧾 Invoice Process</p>
+            <p style="margin-top: 5px; font-size: 14px;">
+                Corporate invoices provided upon request<br>
+                Payment terms: 7-14 days<br>
+                Electronic receipts available
+            </p>
+        </div>
+    </div>
+</div>
+    <!-- FOOD SECTION -->
+    <section class="section food-section">
+        <h2 class="section-title" style="color: white;">Dining Experience</h2>
+        <div class="food-content">
+            <p style="text-align: center; margin-bottom: 30px; font-size: 1.1rem;">
+                Our kitchen focuses on fresh, locally sourced ingredients—serving hearty Delta classics and familiar comfort foods. 
+                For those who prefer to prepare their own meals, select apartments include clean, functional kitchenettes.
+            </p>
+            
+            <div class="food-highlights">
+                <div class="food-item">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                        <svg style="width: 24px; height: 24px; fill: var(--accent-gold);" viewBox="0 0 24 24">
+                            <path d="M8.1 13.34l2.83-2.83L3.91 3.5c-1.56 1.56-1.56 4.09 0 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.2-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"/>
+                        </svg>
+                        <h3 style="color: var(--accent-gold); margin: 0;">Local Flavors</h3>
+                    </div>
+                    <p>Banga Soup, Pepperied Goat Meat, Fisherman's Grill, and Delta Yam Breakfast Platter.</p>
+                </div>
+                <div class="food-item">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                        <svg style="width: 24px; height: 24px; fill: var(--accent-gold);" viewBox="0 0 24 24">
+                            <path d="M20 9c0-.55-.45-1-1-1h-1V6c0-2.76-2.24-5-5-5S8 3.24 8 6v2H7c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h10c.55 0 1-.45 1-1V9zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM10 8V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2h-6z"/>
+                        </svg>
+                        <h3 style="color: var(--accent-gold); margin: 0;">Apartment Kitchens</h3>
+                    </div>
+                    <p>Fully equipped kitchenettes in suites allow you to cook your own meals comfortably.</p>
+                </div>
+                <div class="food-item">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                        <svg style="width: 24px; height: 24px; fill: var(--accent-gold);" viewBox="0 0 24 24">
+                            <path d="M11 8v5l4.25 2.52.77-1.28-3.52-2.09V8H11zm10 2V3l-2.64 2.64C16.74 4.01 14.49 3 12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9h-2c0 3.86-3.14 7-7 7s-7-3.14-7-7 3.14-7 7-7c1.93 0 3.68.79 4.95 2.05L14 10h7z"/>
+                        </svg>
+                        <h3 style="color: var(--accent-gold); margin: 0;">The Bar</h3>
+                    </div>
+                    <p>Relaxed space with craft cocktails, Nigerian & international beverages, and calm ambiance.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS SECTION -->
+    <section class="section testimonials-section">
+        <h2 class="section-title">What Our Guests Say</h2>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <p class="testimonial-text">"Clean, quiet, and exactly as advertised. The 24-hour power is a game-changer in Asaba."</p>
+                <p class="testimonial-author">– Michael T., Business Traveler</p>
+            </div>
+            <div class="testimonial-card">
+                <p class="testimonial-text">"2 Bedroom Apartments with the Two Rooms was perfect for us. Safe, spacious, and the kitchenette saved us so much."</p>
+                <p class="testimonial-author">– Adesua F., Family Vacation</p>
+            </div>
+            <div class="testimonial-card">
+                <p class="testimonial-text">"Location behind SSG gives peace of mind. Fast WiFi for work, comfortable bed for rest."</p>
+                <p class="testimonial-author">– Chike O., Government Contractor</p>
+            </div>
+            <div class="testimonial-card">
+                <p class="testimonial-text">"No surprises, just reliable service. Fair price for what you get. Will return."</p>
+                <p class="testimonial-author">– Nneka M., Frequent Visitor</p>
+            </div>
+            <div class="testimonial-card">
+                <p class="testimonial-text">"The video tour showed exactly what I got. Honest presentation builds trust."</p>
+                <p class="testimonial-author">– David K., First-time Visitor</p>
+            </div>
+            <div class="testimonial-card">
+                <p class="testimonial-text">"Staff were professional, rooms were spotless. Will recommend to colleagues."</p>
+                <p class="testimonial-author">– Sarah J., Corporate Traveler</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- NAVIGATION -->
+    <nav class="main-nav">
+        <a href="dashboard1.html" class="nav-item active" data-target="dashboard1">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span class="nav-text">Overview</span>
+        </a>
+        <a href="dashboard2.html" class="nav-item" data-target="dashboard2">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            <span class="nav-text">Experience</span>
+        </a>
+        <a href="dashboard3.html" class="nav-item" data-target="dashboard3">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></svg>
+            <span class="nav-text">Business</span>
+        </a>
+    </nav>
+
+    <!-- SCRIPTS -->
+    <script src="js/main.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/booking.js"></script>
+    
+    <!-- ROOM SLIDESHOW SCRIPT -->
+    <script>
+        // Initialize all room slideshows
+        document.addEventListener('DOMContentLoaded', function() {
+            const roomContainers = document.querySelectorAll('.room-slideshow-container');
+            
+            roomContainers.forEach(container => {
+                const slides = container.querySelectorAll('.room-slide');
+                const dots = container.querySelectorAll('.room-dot');
+                const prevBtn = container.querySelector('.prev-btn');
+                const nextBtn = container.querySelector('.next-btn');
+                const counter = container.querySelector('.slide-counter');
+                let currentSlide = 0;
+                let slideInterval;
+                
+                // Function to show a specific slide
+                function showSlide(index) {
+                    // Hide all slides
+                    slides.forEach(slide => slide.classList.remove('active'));
+                    dots.forEach(dot => dot.classList.remove('active'));
+                    
+                    // Show current slide
+                    slides[index].classList.add('active');
+                    dots[index].classList.add('active');
+                    currentSlide = index;
+                    
+                    // Update counter
+                    if (counter) {
+                        counter.textContent = `${currentSlide + 1} of ${slides.length}`;
+                    }
+                }
+                
+                // Next slide function
+                function nextSlide() {
+                    currentSlide = (currentSlide + 1) % slides.length;
+                    showSlide(currentSlide);
+                }
+                
+                // Previous slide function
+                function prevSlide() {
+                    currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+                    showSlide(currentSlide);
+                }
+                
+                // Start auto-play
+                function startSlideshow() {
+                    slideInterval = setInterval(nextSlide, 4000); // Change every 4 seconds
+                }
+                
+                // Stop auto-play
+                function stopSlideshow() {
+                    clearInterval(slideInterval);
+                }
+                
+                // Add event listeners to dots
+                dots.forEach((dot, index) => {
+                    dot.addEventListener('click', () => {
+                        stopSlideshow();
+                        showSlide(index);
+                        startSlideshow();
+                    });
+                });
+                
+                // Add event listeners to navigation buttons
+                if (prevBtn) {
+                    prevBtn.addEventListener('click', () => {
+                        stopSlideshow();
+                        prevSlide();
+                        startSlideshow();
+                    });
+                }
+                
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', () => {
+                        stopSlideshow();
+                        nextSlide();
+                        startSlideshow();
+                    });
+                }
+                
+                // Pause on hover
+                const slideshow = container.querySelector('.room-slideshow');
+                if (slideshow) {
+                    slideshow.addEventListener('mouseenter', stopSlideshow);
+                    slideshow.addEventListener('mouseleave', startSlideshow);
+                }
+                
+                // Initialize
+                showSlide(0);
+                startSlideshow();
+            });
+            
+            // Initialize booking form
+            if (typeof initBookingForm === 'function') {
+                initBookingForm();
+            }
+            <button type="button" onclick="showPaymentInstructions()" style="background: var(--secondary-blue); color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; margin-top: 10px; display: inline-flex; align-items: center; gap: 8px;">
+    <svg style="width: 16px; height: 16px; fill: white;" viewBox="0 0 24 24">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+    </svg>
+    View Payment Instructions
+</button>
+        });
+        
+        // Room prices for booking form
+        const ROOM_PRICES = {
+            'executive': 40000,
+            'deluxe': 35000,
+            'standard': 30000,
+            'bedroom': 150000,
+            'suite': 35000
+        };
+        
+        const ROOM_NAMES = {
+            'executive': 'Executive Room',
+            'deluxe': 'Deluxe Room',
+            'standard': 'Standard Room',
+            'bedroom': '2 Bedroom Apartments with the Two Rooms',
+            'suite': '2 Suite'
+        };
+        
+        // Initialize booking form
+        function initBookingForm() {
+            const bookingForm = document.getElementById('booking-form');
+            if (!bookingForm) return;
+            
+            // Set up date pickers
+            const today = new Date().toISOString().split('T')[0];
+            const checkin = document.getElementById('checkin');
+            const checkout = document.getElementById('checkout');
+            
+            if (checkin) {
+                checkin.min = today;
+                checkin.value = today;
+            }
+            
+            if (checkout) {
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                const tomorrowStr = tomorrow.toISOString().split('T')[0];
+                checkout.min = today;
+                checkout.value = tomorrowStr;
+            }
+            
+            // Update checkout min when checkin changes
+            if (checkin && checkout) {
+                checkin.addEventListener('change', function() {
+                    checkout.min = this.value;
+                    if (checkout.value < this.value) {
+                        checkout.value = this.value;
+                    }
+                    updateBookingSummary();
+                });
+                
+                checkout.addEventListener('change', updateBookingSummary);
+            }
+            
+            // Set up room type change handler
+            const roomTypeSelect = document.getElementById('room-type');
+            if (roomTypeSelect) {
+                roomTypeSelect.addEventListener('change', updateBookingSummary);
+            }
+            
+            // Initial update
+            updateBookingSummary();
+            
+            // Form submission
+            bookingForm.addEventListener('submit', handleBookingSubmit);
+        }
+        
+        // Calculate nights
+        function calculateNights() {
+            const checkin = document.getElementById('checkin');
+            const checkout = document.getElementById('checkout');
+            
+            if (!checkin || !checkout || !checkin.value || !checkout.value) {
+                return 1;
+            }
+            
+            const checkinDate = new Date(checkin.value);
+            const checkoutDate = new Date(checkout.value);
+            
+            if (checkoutDate <= checkinDate) {
+                const nextDay = new Date(checkinDate);
+                nextDay.setDate(nextDay.getDate() + 1);
+                checkout.value = nextDay.toISOString().split('T')[0];
+                return 1;
+            }
+            
+            const diffTime = checkoutDate - checkinDate;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            return diffDays > 0 ? diffDays : 1;
+        }
+        
+        // Update booking summary
+        function updateBookingSummary() {
+            const roomTypeSelect = document.getElementById('room-type');
+            if (!roomTypeSelect) return;
+            
+            const roomType = roomTypeSelect.value;
+            const price = ROOM_PRICES[roomType] || 40000;
+            const roomName = ROOM_NAMES[roomType] || 'Executive Room';
+            const nights = calculateNights();
+            const total = price * nights;
+            
+            // Update display
+            const selectedRoomName = document.getElementById('selected-room-name');
+            const pricePerNight = document.getElementById('price-per-night');
+            const totalPrice = document.getElementById('total-price');
+            const totalAmount = document.getElementById('total-amount');
+            const nightsInput = document.getElementById('nights');
+            const summaryNights = document.getElementById('summary-nights');
+            
+            if (selectedRoomName) selectedRoomName.textContent = roomName;
+            if (pricePerNight) pricePerNight.textContent = `₦${price.toLocaleString('en-NG')}`;
+            if (totalPrice) totalPrice.textContent = `₦${total.toLocaleString('en-NG')}`;
+            if (totalAmount) totalAmount.value = total;
+            if (nightsInput) nightsInput.value = nights;
+            if (summaryNights) summaryNights.textContent = nights;
+        }
+        
+        // Handle booking submission
+        function handleBookingSubmit(e) {
+            e.preventDefault();
+            
+            const formData = {
+                roomType: document.getElementById('room-type').value,
+                roomName: ROOM_NAMES[document.getElementById('room-type').value],
+                checkin: document.getElementById('checkin').value,
+                checkout: document.getElementById('checkout').value,
+                nights: document.getElementById('nights').value,
+                adults: document.getElementById('adults').value,
+                children: document.getElementById('children').value,
+                securityNeeds: document.getElementById('security-needs').value,
+                specialRequests: document.getElementById('special-requests').value,
+                totalAmount: document.getElementById('total-amount').value
+            };
+            
+            // Format dates
+            const checkinDate = new Date(formData.checkin);
+            const checkoutDate = new Date(formData.checkout);
+            const formattedCheckin = checkinDate.toLocaleDateString('en-NG', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            const formattedCheckout = checkoutDate.toLocaleDateString('en-NG', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Create email content
+            const subject = `Booking Request - House 6 Hotel - ${formData.roomName}`;
+            
+            const body = `HOUSE 6 HOTEL & APARTMENTS - BOOKING REQUEST
+
+Booking Details:
+----------------
+Room Type: ${formData.roomName}
+Check-in Date: ${formattedCheckin}
+Check-out Date: ${formattedCheckout}
+Number of Nights: ${formData.nights}
+Number of Adults: ${formData.adults}
+Number of Children: ${formData.children}
+Security Needs: ${formData.securityNeeds}
+
+Special Requests:
+${formData.specialRequests || 'None'}
+
+Price Summary:
+--------------
+Price per night: ₦${(parseInt(formData.totalAmount) / parseInt(formData.nights)).toLocaleString('en-NG')}
+Total Amount: ₦${parseInt(formData.totalAmount).toLocaleString('en-NG')}
+
+Guest Information:
+------------------
+Name: [Please enter your full name]
+Email: [Please enter your email]
+Phone: [Please enter your phone number]
+
+Please reply to this email to confirm your booking or call us at:
+📞 Primary: +234 803 840 7758
+📞 Reception: 0916 367 7368
+📞 +234 802 557 5600 
+
+
+Address: Number 6, Donald Ochei Avenue, Off Cabinet Road, behind the SSG, Asaba, Delta State
+
+Thank you for choosing House 6 Hotel & Apartments!`;
+            
+            // Open email client
+            const mailtoLink = `mailto:felody20@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.location.href = mailtoLink;
+            
+            // Show confirmation
+            alert('Your email client will open with your booking details. Please fill in your information and send to complete your booking request.');
+        } 
+<div style="text-align: center; margin-top: 30px; padding: 20px; background: var(--light-bg); border-radius: 8px; border-left: 4px solid var(--accent-gold);">
+    <h4 style="color: var(--primary-blue); margin-bottom: 15px;">Payment Information</h4>
+    <p style="margin-bottom: 10px;"><strong>Bank Transfer Details:</strong></p>
+    <div style="text-align: left; max-width: 400px; margin: 0 auto; background: var(--white); padding: 15px; border-radius: 6px;">
+        <p style="margin-bottom: 5px;"><strong>Account Name:</strong> GLH GLOBAL WORLD - Three</p>
+        <p style="margin-bottom: 5px;"><strong>Account Number:</strong> 4990386934</p>
+        <p style="margin-bottom: 5px;"><strong>Bank Name:</strong> Moniepoint</p>
+    </div>
+    <p style="margin-top: 15px; font-size: 14px; color: var(--gray);">
+        After payment, send receipt to WhatsApp: <strong>+234 803 840 7758</strong>
+    </p>
+</div>
+
+        <!-- ROOM SLIDESHOW SCRIPT -->
+<script>
+    // Initialize all room slideshows when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Initializing room slideshows...');
+        
+        // Get all room sections
+        const roomSections = document.querySelectorAll('.room-section');
+        
+        roomSections.forEach(section => {
+            setupRoomSlideshow(section);
+        });
+    });
+    
+    function setupRoomSlideshow(roomSection) {
+        // Find elements within this specific room section
+        const slideshow = roomSection.querySelector('.room-slideshow');
+        const slides = roomSection.querySelectorAll('.room-slide');
+        const dots = roomSection.querySelectorAll('.room-dot');
+        const prevBtn = roomSection.querySelector('.prev-btn');
+        const nextBtn = roomSection.querySelector('.next-btn');
+        const counter = roomSection.querySelector('.slide-counter');
+        
+        if (!slideshow || slides.length === 0) return;
+        
+        let currentSlide = 0;
+        let slideInterval;
+        
+        // Function to show a specific slide
+        function showSlide(index) {
+            // Hide all slides
+            slides.forEach(slide => slide.classList.remove('active'));
+            dots.forEach(dot => dot.classList.remove('active'));
+            
+            // Show the selected slide
+            slides[index].classList.add('active');
+            dots[index].classList.add('active');
+            currentSlide = index;
+            
+            // Update counter
+            if (counter) {
+                counter.textContent = `${currentSlide + 1} of ${slides.length}`;
+            }
+        }
+        
+        // Next slide function
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        }
+        
+        // Previous slide function
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+            showSlide(currentSlide);
+        }
+        
+        // Start auto-play
+        function startSlideshow() {
+            clearInterval(slideInterval);
+            slideInterval = setInterval(nextSlide, 4000); // Change every 4 seconds
+        }
+        
+        // Stop auto-play
+        function stopSlideshow() {
+            clearInterval(slideInterval);
+        }
+        
+        // Add click events to dots
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                stopSlideshow();
+                showSlide(index);
+                startSlideshow();
+            });
+        });
+        
+        // Add click events to navigation buttons
+        if (prevBtn) {
+            prevBtn.addEventListener('click', () => {
+                stopSlideshow();
+                prevSlide();
+                startSlideshow();
+            });
+        }
+        
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                stopSlideshow();
+                nextSlide();
+                startSlideshow();
+            });
+        }
+        
+        // Pause on hover
+        if (slideshow) {
+            slideshow.addEventListener('mouseenter', stopSlideshow);
+            slideshow.addEventListener('mouseleave', startSlideshow);
+        }
+        
+        // Initialize first slide and start
+        showSlide(0);
+        startSlideshow();
+    }
+</script>
+    </script>
+</body>
+</html>

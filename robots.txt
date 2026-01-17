@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://house6hotel.com/sitemap.xml
+
+# Crawl-delay: 10
+Disallow: /admin/
+Disallow: /private/
+Disallow: /tmp/
